@@ -1,0 +1,32 @@
+---
+- name: Inspect the source image's Cloudbase-Init service and Python runtime
+  ansible.windows.win_powershell:
+    script: "{{ lookup('file', role_path ~ '/files/inspect-oci-cloudbase.ps1') }}"
+  register: cloudbase_oci_source
+
+- name: Stage the replacement before removing an old runtime
+  ansible.windows.win_get_url:
+    url: "{{ cloudbase_init_url }}"
+    dest: '{{ tempdir.stdout | trim }}\CloudbaseInitSetup.msi'
+  register: cloudbase_oci_download
+  retries: 5
+  delay: 3
+  until: cloudbase_oci_download is not failed
+  when: cloudbase_oci_source.result.action == 'replace'
+
+- name: Uninstall the confirmed older OCI runtime
+  ansible.windows.win_package:
+    product_id: '{ED85F19F-057A-4EE6-BC8D-F576DEACE78D}'
+    state: absent
+  register: cloudbase_oci_remove
+  when: cloudbase_oci_source.result.action == 'replace'
+
+- name: Reboot if Windows Installer requests it
+  ansible.windows.win_reboot:
+  when: cloudbase_oci_remove.reboot_required | default(false)
+
+- name: Remove the stale private Python installation
+  ansible.windows.win_file:
+    path: '{{ programfiles.stdout | trim }}\Cloudbase Solutions\Cloudbase-Init\Python'
+    state: absent
+  when: cloudbase_oci_source.result.action == 'replace'

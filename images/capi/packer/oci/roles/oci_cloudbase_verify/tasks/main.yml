@@ -1,0 +1,6 @@
+---
+- name: Verify installed Cloudbase-Init and the Oracle IMDSv2 provider
+  ansible.windows.win_powershell:
+    script: "{{ lookup('file', role_path ~ '/../oci_cloudbase_prepare/files/inspect-oci-cloudbase.ps1') }}"
+  register: cloudbase_oci_final
+  failed_when: cloudbase_oci_final is failed or cloudbase_oci_final.result.action != 'keep'
