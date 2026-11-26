@@ -11,12 +11,12 @@ function Get-CloudbaseAction($bundleExists, $pythonExists, $registrations, $prob
     if (-not $pythonExists -or @($registrations).Count -ne 1) {
         throw 'Unrecognized or incomplete Cloudbase-Init installation'
     }
+    if ($registrations[0] -ne $product) { throw 'Unrecognized Cloudbase-Init product' }
     if ($null -eq $probe -or @($probe.versions).Count -ne 1 -or $probe.versions[0] -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
         throw 'Invalid or ambiguous Cloudbase-Init runtime version'
     }
     $version = [version]$probe.versions[0]
     if ($version -lt [version]'1.1.9') {
-        if ($registrations[0] -ne $product) { throw 'Unrecognized older Cloudbase-Init product' }
         return 'replace'
     }
     if ($probe.oracle_provider -ne $true) { throw 'Cloudbase-Init OCI provider is unavailable' }
