@@ -1,0 +1,9 @@
+{%- set stock_config -%}
+{%- include 'roles/runtimes/templates/config.toml' -%}
+{%- endset -%}
+{%- if containerd_version is version('2.1.0', '>=') -%}
+{%- set path = '"' ~ plugin_bin_dir ~ '"' -%}
+{{- stock_config | replace('      bin_dir = ' ~ path, '      bin_dirs = [' ~ path ~ ']', 1) -}}
+{%- else -%}
+{{- stock_config -}}
+{%- endif -%}
