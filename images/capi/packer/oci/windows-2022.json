@@ -7,5 +7,5 @@
   "cloudbase_init_version": "1.1.9",
   "cloudbase_metadata_services": "cloudbaseinit.metadata.services.oraclecloudservice.OracleCloudService",
   "cloudbase_metadata_services_unattend": "cloudbaseinit.metadata.services.oraclecloudservice.OracleCloudService",
-  "ansible_extra_vars": "node_custom_roles_pre={{playbook_dir}}/../../packer/oci/roles/oci_cloudbase_prepare node_custom_roles_post={{playbook_dir}}/../../packer/oci/roles/oci_cloudbase_verify"
+  "ansible_extra_vars": "node_custom_roles_pre=../../packer/oci/roles/oci_cloudbase_prepare node_custom_roles_post=../../packer/oci/roles/oci_cloudbase_verify"
 }
