@@ -2,8 +2,13 @@
 $newNetAdapterName = "Ethernet 2"
 
 # check for two nics
-$netAdapters = Get-NetAdapter
+$netAdapters = @(Get-NetAdapter)
 if ($netAdapters.Length -le 1) {
+    $shape = try { Invoke-RestMethod -Uri "http://169.254.169.254/opc/v2/instance/shape" -Headers @{ "Authorization" = "Bearer Oracle" } -TimeoutSec 5 } catch { try { Invoke-RestMethod -Uri "http://169.254.169.254/opc/v1/instance/shape" -TimeoutSec 5 } catch { "" } }
+    if ($shape -like "VM.*") {
+        Write-Output "Single network adapter on VM shape '${shape}'; skipping second NIC setup."
+        Exit 0
+    }
     Write-Output "Could not find multiple Network Adapters."
     Exit 1
 }

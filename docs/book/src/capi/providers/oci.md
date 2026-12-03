@@ -84,12 +84,11 @@ is defined in images/capi/packer/config/containerd.json.
 
 ### Building a Windows image
 
-> NOTE: In order to use Windows with CAPI a Baremetal instance is required. This means a Baremetal instance is required for
-> building the image as well. The OCIDs for the 2019 Datacenter edition of Windows can be found in their documentation:
+> NOTE: Windows Server 2022 (`build-oci-windows-2022`) supports OCI VM shapes (default: `VM.Standard.E4.Flex` with `disable_hypervisor: "true"` for process-isolated containers) as well as Bare Metal shapes. Windows Server 2019 still targets Bare Metal Datacenter images:
 >
 > - [Windows server 2019](https://docs.oracle.com/iaas/images/image/ffa1ec8d-694e-4df7-b5ec-3e8061a7ecdf/)
 
-> NOTE: It is important to make sure the shape used at image build time is used when launching an instance.
+> NOTE: For Bare Metal builds, make sure the shape used at image build time is used when launching an instance.
 >
 > Example: If `BM.Standard2.52` is used to build, then only `BM.Standard2.52` can be used for the newly
 > created image.
