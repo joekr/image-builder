@@ -55,11 +55,10 @@
       "inline": [
         "$cbi = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Cloudbase-Init*' }",
         "if ($cbi) { Stop-Service cloudbase-init -Force -ErrorAction SilentlyContinue }",
-        "$maxRetries = if ('{{user `distribution_version`}}' -eq '2022') { 60 } else { 0 }",
         "foreach ($pkg in $cbi) {",
-        "    for ($retry = 0; $retry -le $maxRetries; $retry++) {",
+        "    for ($retry = 0; $retry -le 60; $retry++) {",
         "        $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList \"/x $($pkg.PSChildName) /qn /norestart\"",
-        "        if ($p.ExitCode -ne 1618 -or $retry -eq $maxRetries) { break }",
+        "        if ($p.ExitCode -ne 1618 -or $retry -eq 60) { break }",
         "        Write-Output 'Windows Installer is busy (1618). Retrying Cloudbase-Init uninstall in 5 seconds.'",
         "        Start-Sleep -Seconds 5",
         "    }",
