@@ -52,21 +52,12 @@
   ],
   "provisioners": [
     {
-      "elevated_password": "{{.WinRMPassword}}",
-      "elevated_user": "opc",
-      "script": "ansible/windows/ansible_winrm.ps1",
-      "type": "powershell"
-    },
-    {
-      "elevated_password": "{{.WinRMPassword}}",
-      "elevated_user": "opc",
       "inline": [
         "$cbi = Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like 'Cloudbase-Init*' }",
         "if ($cbi) { Stop-Service cloudbase-init -Force -ErrorAction SilentlyContinue }",
         "foreach ($pkg in $cbi) { $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList \"/x $($pkg.PSChildName) /qn /norestart\"; if ($p.ExitCode -notin 0, 3010) { throw \"Failed uninstalling Cloudbase-Init ($($p.ExitCode))\" } }",
         "if ($cbi) { Remove-Item -Path \"$env:ProgramFiles\\Cloudbase Solutions\\Cloudbase-Init\" -Recurse -Force -ErrorAction SilentlyContinue }"
       ],
-      "pause_before": "15s",
       "type": "powershell"
     },
     {
@@ -115,8 +106,6 @@
       "type": "powershell"
     },
     {
-      "elevated_password": "{{.WinRMPassword}}",
-      "elevated_user": "opc",
       "inline": [
         "C:\\Users\\opc\\sysprep.ps1"
       ],
