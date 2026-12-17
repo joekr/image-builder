@@ -109,6 +109,7 @@
       "inline": [
         "C:\\Users\\opc\\sysprep.ps1 {{user `oci_sysprep_args`}}"
       ],
+      "timeout": "20m",
       "type": "powershell"
     }
   ],

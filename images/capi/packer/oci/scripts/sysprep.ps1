@@ -38,15 +38,15 @@ if( Test-Path $Env:SystemRoot\system32\Sysprep\unattend.xml ) {
 }
 
 $unattendedXml = "$ENV:ProgramFiles\Cloudbase Solutions\Cloudbase-Init\conf\Unattend.xml"
-$sysprepArgs = '/oobe /generalize /mode:vm /quit /quiet'
 if (Test-Path -LiteralPath $unattendedXml) {
-  Write-Output "Using cloudbase-init unattend file during sysprep"
-  $sysprepArgs += ' /unattend:"' + $unattendedXml + '"'
+  # Use the Cloudbase-init provided unattend file during install
+  Write-Output "Using cloudbase-init unattend file for sysprep: $unattendedXml"
+  & $Env:SystemRoot\System32\Sysprep\Sysprep.exe /oobe /generalize /mode:vm /quit /quiet /unattend:$unattendedXml | Out-Null
+} else {
+  & $Env:SystemRoot\System32\Sysprep\Sysprep.exe /oobe /generalize /mode:vm /quit /quiet | Out-Null
 }
 
-$process = [System.Diagnostics.Process]::Start("$env:SystemRoot\System32\Sysprep\Sysprep.exe", $sysprepArgs)
-if (-not $process.WaitForExit(900000)) { throw 'Sysprep did not exit within 15 minutes' }
-if ($process.ExitCode -ne 0) { throw "Sysprep exited with code $($process.ExitCode)" }
+if ($LASTEXITCODE) { throw "Sysprep exited with code $LASTEXITCODE" }
 
 $deadline = [DateTime]::UtcNow.AddMinutes(5)
 do {
