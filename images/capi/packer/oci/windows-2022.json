@@ -1,5 +1,5 @@
 {
-  "ansible_playbook_file": "packer/oci/windows-2022.yml",
+  "ansible_playbook_file": "packer/oci/windows-vm.yml",
   "build_name": "windows-2022",
   "cloudbase_init_url": "",
   "oci_sysprep_args": "-PrepareCloudbaseInit",

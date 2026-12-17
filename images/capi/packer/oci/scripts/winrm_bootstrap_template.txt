@@ -9,7 +9,7 @@
 #
 #
 #ps1_sysnative
-cmd /C 'wmic UserAccount where Name="opc" set PasswordExpires=False'
+Set-LocalUser -Name 'opc' -PasswordNeverExpires $true
 $opcUser = get-wmiobject win32_useraccount | Where-Object { $_.Name -match 'opc' }
 ([adsi]("WinNT://"+$opcUser.caption).replace("\","/")).SetPassword("myTemp#Pa55_Word")
 

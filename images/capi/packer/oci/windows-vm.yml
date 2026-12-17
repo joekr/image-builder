@@ -16,8 +16,8 @@
 - name: Configure the Windows node
   ansible.builtin.import_playbook: ../../ansible/windows/node_windows.yml
 
-- name: Configure OCI Windows Server 2022 startup
+- name: Configure OCI Windows VM startup
   hosts: all
   gather_facts: false
   roles:
-    - oci_windows_2022
+    - oci_windows_vm

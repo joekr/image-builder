@@ -30,6 +30,7 @@ the different operating systems.
 | `ubuntu-2204.json` | The settings for the Ubuntu 22.04 image |
 | `windows-2019.json` | The settings for the Windows Server 2019 image |
 | `windows-2022.json` | The settings for the Windows Server 2022 image |
+| `windows-2025.json` | The settings for the Windows Server 2025 image |
 
 #### Common options
 
@@ -107,20 +108,23 @@ The Windows build writes the WinRM password to a private temporary file and
 removes the file when Packer exits. Validation uses the checked-in bootstrap
 template and does not need the password.
 
-#### Build a Windows Server 2022 image
+#### Build a Windows Server 2022 or 2025 VM image
 
-This recipe has been tested on OCI virtual machines (VMs). Set `base_image_ocid`
-to an Oracle-provided Windows Server 2022 Standard platform image for your
-target VM shape.
+Set `base_image_ocid` to an Oracle-provided Windows Server Standard Edition VM
+image that matches the Windows version and VM shape you plan to use.
 
 Leave `cloudbase_init_url` empty to keep the Cloudbase-Init installation that
 Oracle ships with the platform image. Restrict access to the image's WinRM
 HTTPS listener (TCP 5986) with OCI network security rules.
 
-Run this command from `images/capi` with your OCI settings.
+From `images/capi`, run the command for your Windows version.
 
 ```bash
+# Windows Server 2022
 PACKER_VAR_FILES=oci.json make build-oci-windows-2022
+
+# Windows Server 2025
+PACKER_VAR_FILES=oci.json make build-oci-windows-2025
 ```
 
 ##### Start kubelet after a reboot
@@ -132,9 +136,8 @@ If you use another bootstrap method, configure equivalent startup behavior.
 
 ##### Customize Cloudbase-Init
 
-The recipe skips the shared Ansible role that writes the Cloudbase-Init
-configuration. Packer accepts the following overrides, but the Windows Server
-2022 recipe ignores them.
+Both VM recipes skip the shared Ansible role that writes the Cloudbase-Init
+configuration. The following Packer overrides have no effect on these images.
 
 - `cloudbase_init_version`, `cloudbase_plugins`, and `cloudbase_plugins_unattend`
 - `cloudbase_metadata_services` and `cloudbase_metadata_services_unattend`

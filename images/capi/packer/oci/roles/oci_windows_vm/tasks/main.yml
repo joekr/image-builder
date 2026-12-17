@@ -4,7 +4,7 @@
     that:
       - not (install_cloudbase_init | bool)
     fail_msg: >-
-      The oci_windows_2022 role configures the Cloudbase-Init installation and
+      The oci_windows_vm role configures the Cloudbase-Init installation and
       Oracle IMDSv2 metadata provider that Oracle ships with the platform image.
       Leave cloudbase_init_url empty for this build.
 
@@ -14,7 +14,7 @@
     script: |
       $path = Join-Path $env:ProgramFiles 'Cloudbase Solutions\Cloudbase-Init\conf\Unattend.xml'
       if (-not (Test-Path -Path $path)) {
-          throw "$path not found. Use an Oracle-provided Windows Server 2022 platform image as base_image_ocid."
+          throw "$path not found. Use an Oracle-provided Windows Server VM platform image as base_image_ocid."
       }
       $xml = [xml]::new()
       $xml.PreserveWhitespace = $true

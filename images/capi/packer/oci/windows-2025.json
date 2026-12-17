@@ -1,0 +1,12 @@
+{
+  "ansible_playbook_file": "packer/oci/windows-vm.yml",
+  "build_name": "windows-2025",
+  "cloudbase_init_url": "",
+  "distribution_version": "2025",
+  "oci_sysprep_args": "-PrepareCloudbaseInit",
+  "operating_system": "Windows",
+  "operating_system_version": "Server 2025 Standard",
+  "runtime": "containerd",
+  "ssh_username": "opc",
+  "winrm_setup_script": ""
+}
