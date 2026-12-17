@@ -13,6 +13,16 @@
 # limitations under the License.
 
 ---
+- name: Check the OCI platform image requirements
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Require the Cloudbase-Init installation supplied by Oracle
+      ansible.builtin.assert:
+        that:
+          - cloudbase_init_url | default('') | length == 0
+        fail_msg: Leave cloudbase_init_url empty to use Oracle's Cloudbase-Init and IMDSv2 provider.
+
 - name: Configure the Windows node
   ansible.builtin.import_playbook: ../../ansible/windows/node_windows.yml
 

@@ -5,6 +5,7 @@
   "oci_sysprep_args": "-PrepareCloudbaseInit",
   "operating_system": "Windows",
   "operating_system_version": "Server 2022 Standard",
+  "prepull": "false",
   "runtime": "containerd",
   "ssh_username": "opc",
   "winrm_setup_script": ""

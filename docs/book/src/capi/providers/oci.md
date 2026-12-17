@@ -45,7 +45,7 @@ list, and greater explanation can be found in the
 | `compartment_ocid` | The OCID of the compartment that the instance will run in. |  | Yes |
 | `subnet_ocid` |  The OCID of the subnet within which a new instance is launched and provisioned. |  | Yes |
 | `availability_domain` | The name of the Availability Domain within which a new instance is launched and provisioned. The names of the Availability Domains have a prefix that is specific to your tenancy. |  | Yes |
-| `shape` | An OCI region. Overrides value provided by the OCI config file if present. This cannot be used along with the use_instance_principals key. | `VM.Standard.E4.Flex` | No |
+| `shape` | The OCI compute shape used to build the image. | `VM.Standard.E4.Flex` | No |
 | `instance_options_are_legacy_imds_endpoints_disabled` | Whether to disable legacy IMDS endpoints on launched build instances. | `true` | No |
 
 #### Steps to create Packer VAR file
@@ -116,6 +116,9 @@ image that matches the Windows version and VM shape you plan to use.
 Leave `cloudbase_init_url` empty to keep the Cloudbase-Init installation that
 Oracle ships with the platform image. Restrict access to the image's WinRM
 HTTPS listener (TCP 5986) with OCI network security rules.
+
+The VM recipes set `prepull` to `false`. The Windows worker pulls container
+images when pods start. Make sure the worker can reach the required registries.
 
 From `images/capi`, run the command for your Windows version.
 

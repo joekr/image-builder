@@ -38,21 +38,22 @@ if( Test-Path $Env:SystemRoot\system32\Sysprep\unattend.xml ) {
 }
 
 $unattendedXml = "$ENV:ProgramFiles\Cloudbase Solutions\Cloudbase-Init\conf\Unattend.xml"
-$FileExists = Test-Path $unattendedXml
-If ($FileExists -eq $True) {
-  # Use the Cloudbase-init provided unattend file during install
-  Write-Output "Using cloudbase-init unattend file for sysprep: $unattendedXml"
-  & $Env:SystemRoot\System32\Sysprep\Sysprep.exe /oobe /generalize /mode:vm /quit /quiet /unattend:$unattendedXml
-}else {
-  & $Env:SystemRoot\System32\Sysprep\Sysprep.exe /oobe /generalize /mode:vm /quit /quiet
+$sysprepArgs = '/oobe /generalize /mode:vm /quit /quiet'
+if (Test-Path -LiteralPath $unattendedXml) {
+  Write-Output "Using cloudbase-init unattend file during sysprep"
+  $sysprepArgs += ' /unattend:"' + $unattendedXml + '"'
 }
 
-# Wait for the image to be reset
-while($true) {
-  $imageState = (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Setup\State).ImageState
-  Write-Output $imageState
+$process = [System.Diagnostics.Process]::Start("$env:SystemRoot\System32\Sysprep\Sysprep.exe", $sysprepArgs)
+if (-not $process.WaitForExit(900000)) { throw 'Sysprep did not exit within 15 minutes' }
+if ($process.ExitCode -ne 0) { throw "Sysprep exited with code $($process.ExitCode)" }
+
+$deadline = [DateTime]::UtcNow.AddMinutes(5)
+do {
+  $imageState = (Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Setup\State -ErrorAction Stop).ImageState
   if ($imageState -eq 'IMAGE_STATE_GENERALIZE_RESEAL_TO_OOBE') { break }
-  Start-Sleep -s 5
-}
+  if ([DateTime]::UtcNow -ge $deadline) { throw "Timed out waiting for Sysprep. Last image state was $imageState" }
+  Start-Sleep -Seconds 5
+} while ($true)
 
 Write-Output '>>> Sysprep complete ...'

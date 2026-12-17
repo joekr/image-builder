@@ -20,4 +20,8 @@ set -o pipefail
 umask 077
 output=${1:-packer/oci/scripts/winrm_bootstrap.txt}
 
-sed "s/(\[adsi\].*/([adsi](\"WinNT:\/\/\"+\$opcUser.caption).replace(\"\\\\\",\"\/\")).SetPassword(\"$OPC_USER_PASSWORD\")/g" packer/oci/scripts/winrm_bootstrap_template.txt > "$output"
+# Keep the password out of process arguments and PowerShell syntax.
+password=$(printf '%s' "${OPC_USER_PASSWORD:?Set OPC_USER_PASSWORD}" | base64 | tr -d '\r\n')
+template=$(<packer/oci/scripts/winrm_bootstrap_template.txt)
+[[ "$template" == *'__OPC_PASSWORD_BASE64__'* ]]
+printf '%s\n' "${template/__OPC_PASSWORD_BASE64__/$password}" > "$output"

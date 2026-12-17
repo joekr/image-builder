@@ -9,9 +9,9 @@
 #
 #
 #ps1_sysnative
-Set-LocalUser -Name 'opc' -PasswordNeverExpires $true
-$opcUser = get-wmiobject win32_useraccount | Where-Object { $_.Name -match 'opc' }
-([adsi]("WinNT://"+$opcUser.caption).replace("\","/")).SetPassword("myTemp#Pa55_Word")
+$password = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('__OPC_PASSWORD_BASE64__'))
+$securePassword = ConvertTo-SecureString -String $password -AsPlainText -Force
+Set-LocalUser -Name 'opc' -Password $securePassword -PasswordNeverExpires $true -ErrorAction Stop
 
 write-output "Running User Data Script"
 write-host "(host) Running User Data Script"

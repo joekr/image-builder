@@ -1,13 +1,4 @@
 ---
-- name: Require the Cloudbase-Init shipped with the OCI platform image
-  ansible.builtin.assert:
-    that:
-      - not (install_cloudbase_init | bool)
-    fail_msg: >-
-      The oci_windows_vm role configures the Cloudbase-Init installation and
-      Oracle IMDSv2 metadata provider that Oracle ships with the platform image.
-      Leave cloudbase_init_url empty for this build.
-
 - name: Leave Cloudbase-Init to the Windows service after specialization
   ansible.windows.win_powershell:
     error_action: stop
